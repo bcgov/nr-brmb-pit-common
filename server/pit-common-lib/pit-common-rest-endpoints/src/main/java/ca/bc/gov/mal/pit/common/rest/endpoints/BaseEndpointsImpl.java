@@ -64,6 +64,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 	
 	private Request request;
 
+	// TODO
 	protected final static boolean hasAuthority(String... authorityName) {
 		boolean result = false;
 		
@@ -93,7 +94,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 			String path = uri.getPath();
 			String query = uri.getQuery();
 			logger.info(method+" "+path+(query==null?"":"?"+query));
-			WebAdeAuthentication authentication = (WebAdeAuthentication) SecurityContextHolder.getContext().getAuthentication();
+			WebAdeAuthentication authentication = (WebAdeAuthentication) SecurityContextHolder.getContext().getAuthentication();  // TODO
 			if(authentication!=null) {
 				Long organizationId = authentication.getOnBehalfOfOrganizationId();
 				logger.info("Authorized User:"+authentication.getUserTypeCode()+"/"+authentication.getUserGuid()+(organizationId==null?"":"@"+organizationId));
@@ -179,6 +180,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 	protected final static String getCurrentApplicationCode() {
 		String result = null;
 
+		// TODO
 		WebAdeAuthentication authentication = (WebAdeAuthentication) SecurityContextHolder.getContext().getAuthentication();
 		if(authentication!=null) {
 			result = authentication.getClientAppCode();
@@ -189,7 +191,8 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 
 	protected final static String getCurrentUserTypeCode() {
 		String result = null;
-		
+
+		// TODO
 		WebAdeAuthentication authentication = (WebAdeAuthentication) SecurityContextHolder.getContext().getAuthentication();
 		if(authentication!=null) {
 			result = authentication.getUserTypeCode();
@@ -198,6 +201,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		return result;
 	}
 
+	// TODO
 	protected final static Long getOnBehalfOfOrganizationId() {
 		Long result = null;
 		
@@ -209,6 +213,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		return result;
 	}
 
+	// TODO
 	protected final static String getOnBehalfOfOrganizationCode() {
 		String result = null;
 
@@ -220,6 +225,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		return result;
 	}
 
+	// TODO
 	protected final static String getOnBehalfOfOrganizationName() {
 		String result = null;
 
@@ -231,6 +237,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		return result;
 	}
 
+	// TODO
 	protected final static Map<String, String> getOnBehalfOfOrganizationAdditionalInfo() {
 		Map<String, String> result = null;
 
@@ -242,6 +249,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		return result;
 	}
 
+	// TODO
 	protected final static String getCurrentUserId() {
 		String result = null;
 
@@ -253,10 +261,12 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		return result;
 	}
 
+	// TODO: Replace with something like getPitUser().
 	protected final static WebAdeAuthentication getWebAdeAuthentication() {
 		return (WebAdeAuthentication) SecurityContextHolder.getContext().getAuthentication();
 	}
 
+	// TODO
 	protected final static String getCurrentUserGuid() {
 		String result = null;
 
@@ -268,6 +278,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		return result;
 	}
 
+	// TODO
 	protected final static boolean isCurrentUser(String userTypeCode, String userGuid) {
 		boolean result = false;
 

@@ -36,6 +36,7 @@ import ca.bc.gov.mal.pit.common.rest.resource.transformers.JsonTransformer;
 import ca.bc.gov.mal.pit.common.rest.resource.transformers.Transformer;
 import ca.bc.gov.mal.pit.common.rest.resource.types.BaseResourceTypes;
 
+// TODO: Review.
 public abstract class BaseRestServiceClient {
 	
 	private static final Logger logger = LoggerFactory.getLogger(BaseRestServiceClient.class);
