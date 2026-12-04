@@ -33,6 +33,7 @@ import jakarta.ws.rs.core.UriInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -266,6 +267,10 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		return (WebAdeAuthentication) SecurityContextHolder.getContext().getAuthentication();
 	}
 
+	protected final static Authentication getAuthentication() {
+		return SecurityContextHolder.getContext().getAuthentication();
+	}	
+	
 	// TODO
 	protected final static String getCurrentUserGuid() {
 		String result = null;
