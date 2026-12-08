@@ -60,7 +60,7 @@ public class CodeTableEndpointsImpl extends BaseEndpointsImpl implements
 			} else {
 
 				// TODO
-				CodeTableRsrc result = (CodeTableRsrc) service.getCodeTable(codeTableName, DateUtils.toLocalDate(effectiveAsOfDate), getFactoryContext(), getWebAdeAuthentication());
+				CodeTableRsrc result = (CodeTableRsrc) service.getCodeTable(codeTableName, DateUtils.toLocalDate(effectiveAsOfDate), getFactoryContext(), getPitUser());
 	
 				response = Response.ok(result).tag(result.getUnquotedETag()).build();
 			}
@@ -90,7 +90,7 @@ public class CodeTableEndpointsImpl extends BaseEndpointsImpl implements
 		logRequest();
 
 		try {
-			CodeTableRsrc currentCodeTable = (CodeTableRsrc) this.service.getCodeTable(codeTableName, null, getFactoryContext(), getWebAdeAuthentication());
+			CodeTableRsrc currentCodeTable = (CodeTableRsrc) this.service.getCodeTable(codeTableName, null, getFactoryContext(), getPitUser());
 
 			EntityTag currentTag = EntityTag.valueOf(currentCodeTable.getQuotedETag());
 
@@ -101,7 +101,7 @@ public class CodeTableEndpointsImpl extends BaseEndpointsImpl implements
 
 				String optimisticLock = getIfMatchHeader();
 
-				CodeTableRsrc result = (CodeTableRsrc) service.updateCodeTable(codeTableName, optimisticLock, updatedCodeTable, getFactoryContext(), getWebAdeAuthentication());
+				CodeTableRsrc result = (CodeTableRsrc) service.updateCodeTable(codeTableName, optimisticLock, updatedCodeTable, getFactoryContext(), getPitUser());
 
 				response = Response.ok(result).tag(result.getUnquotedETag()).build();
 				

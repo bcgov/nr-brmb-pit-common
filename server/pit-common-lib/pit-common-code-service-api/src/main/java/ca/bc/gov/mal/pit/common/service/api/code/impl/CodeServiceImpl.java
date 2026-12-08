@@ -14,6 +14,7 @@ import ca.bc.gov.mal.pit.common.model.CodeTable;
 import ca.bc.gov.mal.pit.common.model.CodeTableList;
 import ca.bc.gov.mal.pit.common.model.Hierarchy;
 import ca.bc.gov.mal.pit.common.model.Message;
+import ca.bc.gov.mal.pit.common.model.PitUser;
 import ca.bc.gov.mal.pit.common.persistence.code.dao.CodeHierarchyConfig;
 import ca.bc.gov.mal.pit.common.persistence.code.dao.CodeHierarchyDao;
 import ca.bc.gov.mal.pit.common.persistence.code.dao.CodeTableConfig;
@@ -59,7 +60,7 @@ public class CodeServiceImpl implements CodeService {
 			LocalDate effectiveAsOfDate, 
 			String codeTableName, 
 			FactoryContext context, 
-			WebAdeAuthentication webAdeAuthentication) throws ServiceException {
+			PitUser webAdeAuthentication) throws ServiceException {
 		logger.debug("<getCodeTables");
 
 		CodeTableList<? extends CodeTable<? extends Code>> results = null;
@@ -154,7 +155,7 @@ public class CodeServiceImpl implements CodeService {
 			String codeTableName, 
 			LocalDate effectiveAsOfDate, 
 			FactoryContext context, 
-			WebAdeAuthentication webAdeAuthentication)
+			PitUser webAdeAuthentication)
 			throws ServiceException, ForbiddenException, NotFoundException {
 		logger.debug("<getCodeTable");
 
@@ -227,7 +228,7 @@ public class CodeServiceImpl implements CodeService {
 			String optimisticLock,
 			CodeTable<? extends Code> codeTable,
 			FactoryContext context, 
-			WebAdeAuthentication webAdeAuthentication)
+			PitUser webAdeAuthentication)
 			throws ServiceException, NotFoundException, ForbiddenException, ConflictException, ValidationFailureException {
 		logger.debug("<updateCodeTable");
 
@@ -338,7 +339,7 @@ public class CodeServiceImpl implements CodeService {
 			LocalDate effectiveAsOfDate, 
 			String codeHierarchyName, 
 			FactoryContext context, 
-			WebAdeAuthentication webAdeAuthentication) throws ServiceException {
+			PitUser webAdeAuthentication) throws ServiceException {
 		logger.debug("<getCodeHierarchys");
 
 		CodeHierarchyList<? extends CodeHierarchy> results = null;
@@ -434,7 +435,7 @@ public class CodeServiceImpl implements CodeService {
 			String codeHierarchyName, 
 			LocalDate effectiveAsOfDate, 
 			FactoryContext context, 
-			WebAdeAuthentication webAdeAuthentication)
+			PitUser webAdeAuthentication)
 			throws ServiceException, ForbiddenException, NotFoundException {
 		logger.debug("<getCodeHierarchy");
 
@@ -507,7 +508,7 @@ public class CodeServiceImpl implements CodeService {
 			String optimisticLock,
 			CodeHierarchy codeHierarchy,
 			FactoryContext context, 
-			WebAdeAuthentication webAdeAuthentication)
+			PitUser webAdeAuthentication)
 			throws ServiceException, NotFoundException, ForbiddenException, ConflictException, ValidationFailureException {
 		logger.debug("<updateCodeHierarchy");
 

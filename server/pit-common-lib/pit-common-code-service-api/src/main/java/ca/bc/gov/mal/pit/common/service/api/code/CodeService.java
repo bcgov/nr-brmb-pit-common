@@ -9,6 +9,7 @@ import ca.bc.gov.mal.pit.common.model.CodeHierarchy;
 import ca.bc.gov.mal.pit.common.model.CodeHierarchyList;
 import ca.bc.gov.mal.pit.common.model.CodeTable;
 import ca.bc.gov.mal.pit.common.model.CodeTableList;
+import ca.bc.gov.mal.pit.common.model.PitUser;
 import ca.bc.gov.mal.pit.common.service.api.ConflictException;
 import ca.bc.gov.mal.pit.common.service.api.ForbiddenException;
 import ca.bc.gov.mal.pit.common.service.api.NotFoundException;
@@ -24,14 +25,14 @@ public interface CodeService {
 			LocalDate effectiveAsOfDate, 
 			String codeTableName,
 			FactoryContext context, 
-			WebAdeAuthentication webAdeAuthentication) throws ServiceException;
+			PitUser webAdeAuthentication) throws ServiceException;
 
 	@Transactional(transactionManager="transactionManager", readOnly = true, rollbackFor = Exception.class)
 	public CodeTable<? extends Code> getCodeTable(
 			String codeTableName, 
 			LocalDate effectiveAsOfDate, 
 			FactoryContext factoryContext, 
-			WebAdeAuthentication webAdeAuthentication)
+			PitUser webAdeAuthentication)
 			throws ServiceException, ForbiddenException, NotFoundException;
 
 	@Transactional(transactionManager="transactionManager",readOnly = false, rollbackFor = Exception.class)
@@ -40,7 +41,7 @@ public interface CodeService {
 			String optimisticLock, 
 			CodeTable<? extends Code> updatedCodeTable,
 			FactoryContext factoryContext, 
-			WebAdeAuthentication webAdeAuthentication) throws ServiceException, NotFoundException,
+			PitUser webAdeAuthentication) throws ServiceException, NotFoundException,
 			ForbiddenException, ConflictException, ValidationFailureException;
 
 	@Transactional(transactionManager="transactionManager", readOnly = true, rollbackFor = Exception.class)
@@ -48,14 +49,14 @@ public interface CodeService {
 			LocalDate effectiveAsOfDate,
 			String codeHierarchyName, 
 			FactoryContext context, 
-			WebAdeAuthentication webAdeAuthentication) throws ServiceException;
+			PitUser webAdeAuthentication) throws ServiceException;
 
 	@Transactional(transactionManager="transactionManager", readOnly = true, rollbackFor = Exception.class)
 	public CodeHierarchy getCodeHierarchy(
 			String codeHierarchyName, 
 			LocalDate effectiveAsOfDate,
 			FactoryContext factoryContext, 
-			WebAdeAuthentication webAdeAuthentication) throws ServiceException, ForbiddenException, NotFoundException;
+			PitUser webAdeAuthentication) throws ServiceException, ForbiddenException, NotFoundException;
 
 	@Transactional(transactionManager="transactionManager",readOnly = false, rollbackFor = Exception.class)
 	public CodeHierarchy updateCodeHierarchy(
@@ -63,7 +64,7 @@ public interface CodeService {
 			String optimisticLock,
 			CodeHierarchy updatedCodeHierarchy, 
 			FactoryContext factoryContext, 
-			WebAdeAuthentication webAdeAuthentication)
+			PitUser webAdeAuthentication)
 			throws ServiceException, NotFoundException, ForbiddenException, ConflictException,
 			ValidationFailureException;
 
