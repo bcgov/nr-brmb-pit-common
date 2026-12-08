@@ -59,7 +59,6 @@ public class CodeTableEndpointsImpl extends BaseEndpointsImpl implements
 				response = Response.status(Status.BAD_REQUEST).entity(validationMessages).build();
 			} else {
 
-				// TODO
 				CodeTableRsrc result = (CodeTableRsrc) service.getCodeTable(codeTableName, DateUtils.toLocalDate(effectiveAsOfDate), getFactoryContext(), getPitUser());
 	
 				response = Response.ok(result).tag(result.getUnquotedETag()).build();

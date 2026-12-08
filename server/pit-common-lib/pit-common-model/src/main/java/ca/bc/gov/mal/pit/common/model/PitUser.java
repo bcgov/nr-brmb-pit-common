@@ -3,6 +3,7 @@ package ca.bc.gov.mal.pit.common.model;
 import java.util.Map;
 import java.util.Set;
 
+// TODO: Many of these attributes appear to be unused, so can probably be removed.
 public class PitUser {
 
 	private String clientAppCode;
