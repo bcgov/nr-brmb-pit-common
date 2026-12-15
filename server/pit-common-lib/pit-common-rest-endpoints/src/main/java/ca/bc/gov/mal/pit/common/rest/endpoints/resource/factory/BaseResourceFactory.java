@@ -206,7 +206,9 @@ public abstract class BaseResourceFactory {
 
 		return result;
 	}
-	
+
+	// TODO: Possibly remove, doesn't appear to be used.
+/*
 	protected static final boolean isAuthenticatedUser(WebAdeAuthentication authentication, String userTypeCode, String userGuid) {
 		boolean result = false;
 
@@ -217,7 +219,7 @@ public abstract class BaseResourceFactory {
 
 		return result;
 	}
-	
+*/	
 	protected static String toString(Boolean value) {
 		String result = null;
 		

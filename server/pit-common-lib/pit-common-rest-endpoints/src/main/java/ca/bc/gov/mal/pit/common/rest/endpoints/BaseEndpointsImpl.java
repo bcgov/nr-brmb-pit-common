@@ -14,10 +14,13 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,10 +36,14 @@ import jakarta.ws.rs.core.UriInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 import ca.bc.gov.mal.pit.common.model.Message;
+import ca.bc.gov.mal.pit.common.model.PitUser;
 import ca.bc.gov.mal.pit.common.rest.endpoints.resource.factory.ResourceFactoryContext;
 import ca.bc.gov.mal.pit.common.rest.resource.HeaderConstants;
 import ca.bc.gov.mal.pit.common.rest.resource.MessageListRsrc;
@@ -69,7 +76,9 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		
 		List<String> authorityNames = Arrays.asList(authorityName);
 		
-		WebAdeAuthentication authentication = (WebAdeAuthentication) SecurityContextHolder.getContext().getAuthentication();
+		//WebAdeAuthentication authentication = (WebAdeAuthentication) SecurityContextHolder.getContext().getAuthentication();
+		Authentication authentication = getAuthentication();
+
 		if(authentication!=null) {
 			for (GrantedAuthority grantedAuthority : authentication
 					.getAuthorities()) {
@@ -93,7 +102,12 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 			String path = uri.getPath();
 			String query = uri.getQuery();
 			logger.info(method+" "+path+(query==null?"":"?"+query));
-			WebAdeAuthentication authentication = (WebAdeAuthentication) SecurityContextHolder.getContext().getAuthentication();
+//			WebAdeAuthentication authentication = (WebAdeAuthentication) SecurityContextHolder.getContext().getAuthentication();
+//			if(authentication!=null) {
+//				Long organizationId = authentication.getOnBehalfOfOrganizationId();
+//				logger.info("Authorized User:"+authentication.getUserTypeCode()+"/"+authentication.getUserGuid()+(organizationId==null?"":"@"+organizationId));
+//			}
+			PitUser authentication = getPitUser();
 			if(authentication!=null) {
 				Long organizationId = authentication.getOnBehalfOfOrganizationId();
 				logger.info("Authorized User:"+authentication.getUserTypeCode()+"/"+authentication.getUserGuid()+(organizationId==null?"":"@"+organizationId));
@@ -175,10 +189,12 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		result.getLinks().add(new RelLink(BaseResourceTypes.REDIRECT, uri.toString(), "GET"));
 		return result;
 	}
-	
+/* 	
+ * TODO: These can probably be removed. They appear to be unused.
 	protected final static String getCurrentApplicationCode() {
 		String result = null;
 
+		// TODO
 		WebAdeAuthentication authentication = (WebAdeAuthentication) SecurityContextHolder.getContext().getAuthentication();
 		if(authentication!=null) {
 			result = authentication.getClientAppCode();
@@ -189,7 +205,8 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 
 	protected final static String getCurrentUserTypeCode() {
 		String result = null;
-		
+
+		// TODO
 		WebAdeAuthentication authentication = (WebAdeAuthentication) SecurityContextHolder.getContext().getAuthentication();
 		if(authentication!=null) {
 			result = authentication.getUserTypeCode();
@@ -198,6 +215,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		return result;
 	}
 
+	// TODO
 	protected final static Long getOnBehalfOfOrganizationId() {
 		Long result = null;
 		
@@ -209,6 +227,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		return result;
 	}
 
+	// TODO
 	protected final static String getOnBehalfOfOrganizationCode() {
 		String result = null;
 
@@ -220,6 +239,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		return result;
 	}
 
+	// TODO
 	protected final static String getOnBehalfOfOrganizationName() {
 		String result = null;
 
@@ -231,6 +251,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		return result;
 	}
 
+	// TODO
 	protected final static Map<String, String> getOnBehalfOfOrganizationAdditionalInfo() {
 		Map<String, String> result = null;
 
@@ -242,6 +263,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		return result;
 	}
 
+	// TODO
 	protected final static String getCurrentUserId() {
 		String result = null;
 
@@ -252,11 +274,63 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 
 		return result;
 	}
+*/
+	// TODO: Replace with something like getPitUser().
+//	protected final static WebAdeAuthentication getWebAdeAuthentication() {
+//		return (WebAdeAuthentication) SecurityContextHolder.getContext().getAuthentication();
+//	}
 
-	protected final static WebAdeAuthentication getWebAdeAuthentication() {
-		return (WebAdeAuthentication) SecurityContextHolder.getContext().getAuthentication();
+	// TODO: Is it ok to create this everytime, or should it be cached somewhere?
+	// TODO: Doesn't support service clients yet.
+	protected final static PitUser getPitUser() {
+		PitUser pitUser = null;
+
+		JwtAuthenticationToken jwtAuth = (JwtAuthenticationToken)getAuthentication();
+		if ( jwtAuth != null && jwtAuth.isAuthenticated() ) {
+			Jwt jwt = (Jwt)jwtAuth.getPrincipal();
+			
+			String userId = jwt.getClaimAsString("idir_username");
+			if ( userId != null && userId.trim().length() > 0 ) {
+				userId = "IDIR\\" + userId;
+			}
+
+			// This contains roles and scopes, with the latter formatted as CIRRAS_CLAIMS.SCOPE_NAME.
+			Set<String> authoritiesSet = new HashSet<String>();
+			Collection<GrantedAuthority> grantedAuths = jwtAuth.getAuthorities();
+			for ( GrantedAuthority ga : grantedAuths ) {
+				if ( ga.getAuthority() != null ) {
+					authoritiesSet.add(ga.getAuthority());
+				}
+			}
+			
+			pitUser = new PitUser(null, //clientAppCode
+					              null, //clientId
+					              userId, //userId
+					              "GOV", //userTypeCode
+					              jwt.getClaimAsString("idir_user_guid"), //userGuid
+					              jwt.getClaimAsString("given_name"), //givenName
+					              jwt.getClaimAsString("family_name"), //familyName
+					              null, //onBehalfOfOrganizationId
+					              null, //onBehalfOfOrganizationCode
+					              null, //onBehalOfOrganizationName
+					              null, // onBehalfOfOrganizationAdditionInfo
+					              null, //businessNumber
+					              null, //businessGuid
+					              authoritiesSet // authorities
+					             );
+		}
+		
+		return pitUser;
 	}
+	
+	
+	protected final static Authentication getAuthentication() {
+		return SecurityContextHolder.getContext().getAuthentication();
+	}	
 
+/*	
+ * TODO: These can probably be removed. They appear to be unused.
+	// TODO
 	protected final static String getCurrentUserGuid() {
 		String result = null;
 
@@ -268,6 +342,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 		return result;
 	}
 
+	// TODO
 	protected final static boolean isCurrentUser(String userTypeCode, String userGuid) {
 		boolean result = false;
 
@@ -278,7 +353,7 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 
 		return result;
 	}
-	
+*/	
 	protected FactoryContext getFactoryContext() {
 		
 		int resourceDepth = Integer.MAX_VALUE;
