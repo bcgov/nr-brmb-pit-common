@@ -281,8 +281,9 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 //	}
 
 	// TODO: Is it ok to create this everytime, or should it be cached somewhere?
-	// TODO: Doesn't support service clients yet.
 	protected final static PitUser getPitUser() {
+		logger.debug("<getPitUser");
+		
 		PitUser pitUser = null;
 
 		JwtAuthenticationToken jwtAuth = (JwtAuthenticationToken)getAuthentication();
@@ -290,8 +291,54 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 			Jwt jwt = (Jwt)jwtAuth.getPrincipal();
 			
 			String userId = jwt.getClaimAsString("idir_username");
+			String userType = null;
+			String userGuid = null;
+			String givenName = null;
+			String familyName = null;
+			
 			if ( userId != null && userId.trim().length() > 0 ) {
+				// This is a user
+				logger.debug("Processing User Authentication");
+				
 				userId = "IDIR\\" + userId;
+				userType = "GOV";
+				userGuid = jwt.getClaimAsString("idir_user_guid");
+				givenName = jwt.getClaimAsString("given_name");
+				familyName = jwt.getClaimAsString("family_name");
+			} else {
+				String preferredUsername = jwt.getClaimAsString("preferred_username");
+				String aud = jwt.getAudience().get(0);
+				
+				if (preferredUsername != null && preferredUsername.equals("service-account-" + aud)) {
+					// This is a service account.
+					logger.debug("Processing Service Account Authentication");
+					
+					userId = "SCL\\" + preferredUsername;
+					userType = "SCL";
+					familyName = "System"; // TODO: Is this ok, or should it be left empty?
+
+					// KeyCloak does not provide a GUID for service accounts, so generate one.
+					// It will be in the form: SERVICEACCOUNT000000000000001234, where the numeric suffix 
+					// is the ID of the corresponding Integration. This ensures that the GUID will be 
+					// unique and persistent across all service accounts.
+					String[] audTokensArr = aud.split("-");
+					int audTokensLen = audTokensArr.length;
+					if ( audTokensLen > 1 && audTokensArr[audTokensLen-1].matches("\\d+") ) {
+
+						String integrationId = audTokensArr[audTokensLen-1];
+						String guidTemplate = "SERVICEACCOUNT000000000000000000";
+						
+						userGuid = guidTemplate.substring(0, guidTemplate.length() - integrationId.length()) + integrationId;
+						logger.debug("Generated User Guid: " + userGuid);
+
+					} else {
+						logger.error("Unable to retrieve Integration ID for Service Account: Unexpected value for aud: " + aud);
+						throw new RuntimeException("Failed to process Service Account: Unexpected aud");
+					}					
+				} else {
+					logger.error("Unable to process User Authentication: Unexpected format from Identity Provider");
+					throw new RuntimeException("Failed to process User Authentication: Missing required claims");
+				}
 			}
 
 			// This contains roles and scopes, with the latter formatted as CIRRAS_CLAIMS.SCOPE_NAME.
@@ -306,10 +353,10 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 			pitUser = new PitUser(null, //clientAppCode
 					              null, //clientId
 					              userId, //userId
-					              "GOV", //userTypeCode
-					              jwt.getClaimAsString("idir_user_guid"), //userGuid
-					              jwt.getClaimAsString("given_name"), //givenName
-					              jwt.getClaimAsString("family_name"), //familyName
+					              userType, //userTypeCode
+					              userGuid, //userGuid
+					              givenName, //givenName
+					              familyName, //familyName
 					              null, //onBehalfOfOrganizationId
 					              null, //onBehalfOfOrganizationCode
 					              null, //onBehalOfOrganizationName
@@ -320,6 +367,8 @@ public abstract class BaseEndpointsImpl implements BaseEndpoints {
 					             );
 		}
 		
+		logger.debug(">getPitUser");
+
 		return pitUser;
 	}
 	
