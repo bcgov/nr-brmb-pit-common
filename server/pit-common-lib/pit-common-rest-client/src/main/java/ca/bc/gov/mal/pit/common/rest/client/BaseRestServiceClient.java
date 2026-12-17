@@ -96,7 +96,6 @@ public abstract class BaseRestServiceClient {
 				clientRegistrationRepository,
 				authorizedClientService);
 		
-		// TODO: Does this need to be configured to remove invalid tokens?
 		ServerOAuth2AuthorizedClientExchangeFilterFunction exchangeFilter = new ServerOAuth2AuthorizedClientExchangeFilterFunction(clientManager);
 	    
 		exchangeFilter.setDefaultClientRegistrationId(webadeOauth2ClientId);
