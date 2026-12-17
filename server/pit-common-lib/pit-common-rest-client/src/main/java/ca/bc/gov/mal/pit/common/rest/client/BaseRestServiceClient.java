@@ -36,7 +36,6 @@ import ca.bc.gov.mal.pit.common.rest.resource.transformers.JsonTransformer;
 import ca.bc.gov.mal.pit.common.rest.resource.transformers.Transformer;
 import ca.bc.gov.mal.pit.common.rest.resource.types.BaseResourceTypes;
 
-// TODO: Review.
 public abstract class BaseRestServiceClient {
 	
 	private static final Logger logger = LoggerFactory.getLogger(BaseRestServiceClient.class);
@@ -73,13 +72,19 @@ public abstract class BaseRestServiceClient {
 		logger.debug("<BaseWebadeOauth2Service");
 		
 		ClientRegistration.Builder builder = ClientRegistration.withRegistrationId(webadeOauth2ClientId);
-		
+
 		builder
 		.clientId(webadeOauth2ClientId)
 		.clientSecret(webadeOauth2ClientSecret)
 		.tokenUri(webadeOauth2TokenUrl)
-		.authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
-		.scope(scopes);
+		.authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS);
+
+		// If scopes is empty, then don't set the parameter at all. Otherwise Keycloak auth fails with invalid scopes.
+		// TODO: Should this be removed entirely? Not sure when we would ever set this. Unlike WebADE, it is apparently not intended to be set with the roles/scopes 
+		// defined for the Service Client itself, but rather scopes only meaningful to Keycloak or possibly its Identity Providers.
+		if ( scopes != null && scopes.trim().length() > 0 ) {
+			builder.scope(scopes);
+		}
 		
 		ClientRegistration clientRegistration = builder.build();
 		
